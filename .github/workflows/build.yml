@@ -1,0 +1,24 @@
+name: Build APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Export APK
+        run: |
+          mkdir -p ~/.config ~/.local/share build
+          cp -r /root/.config/godot ~/.config/
+          cp -r /root/.local/share/godot ~/.local/share/
+          godot --headless --import
+          godot --headless --export-debug Android build/the_last_howl.apk
+          test -s build/the_last_howl.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: the-last-howl-apk
+          path: build/the_last_howl.apk
